@@ -31,6 +31,13 @@
 #
 #	MODIFICATION HISTORY:
 #
+#		28-NOV-2026	RRL	X.01-38ECO03 : The snapshot of the shared catalogue is
+#					portable: cksum, size and modification time (STAT, GNU or
+#					BSD form by probe) instead of LS --TIME-STYLE, which BSD
+#					does not know - there both snapshots were empty and the
+#					check passed on nothing.  An empty snapshot of an existing
+#					file is an error now.
+#
 #		 8-SEP-2026	RRL	X01-36 : Initial version.
 #
 #---
@@ -89,10 +96,46 @@ normalise ()
 	| grep . | sort
 }
 
+#	STAT differs: GNU takes -c FORMAT, BSD (macOS) takes -f FORMAT; the
+#	probe picks the one that works here
+if stat -c '%Y %s' / > /dev/null 2>&1
+then	STAT_FMT="-c %Y_%s"
+elif stat -f '%m %z' / > /dev/null 2>&1
+then	STAT_FMT="-f %m_%z"
+else	STAT_FMT=
+fi
+
+#	What the shared catalogue looks like: checksum and length of the
+#	content, then the modification time and size.  A file that is not
+#	there is "absent"; a file that is there but cannot be described gives
+#	an empty line, which the caller treats as an error
+snapshot ()
+{
+	if [ ! -f "$1" ]
+	then	echo absent ; return 0
+	fi
+
+	_SUM=`cksum < "$1"` || return 1
+	[ -n "$_SUM" ] || return 1
+
+	if [ -n "$STAT_FMT" ]
+	then
+		# shellcheck disable=SC2086
+		_ST=`stat $STAT_FMT "$1"` || return 1
+		[ -n "$_ST" ] || return 1
+	else	_ST=nostat
+	fi
+
+	echo "$_SUM $_ST"
+}
+
 #	The shared catalogue, as it stands before anything is packaged
-if [ -f "$HELP_SYSCACHE/catalog.idx" ]
-then	CAT_BEFORE=`ls -l --time-style=full-iso "$HELP_SYSCACHE/catalog.idx"`
-else	CAT_BEFORE=
+CAT_BEFORE=`snapshot "$HELP_SYSCACHE/catalog.idx"`
+
+if [ -z "$CAT_BEFORE" ]
+then
+	echo "%HELP-E-PACKAGE, cannot take a snapshot of the shared catalogue $HELP_SYSCACHE/catalog.idx"
+	exit 1
 fi
 
 #
@@ -215,12 +258,13 @@ fi
 #
 #	The shared catalogue of the system is not the packaging's to touch
 #
-if [ -f "$HELP_SYSCACHE/catalog.idx" ]
-then	CAT_AFTER=`ls -l --time-style=full-iso "$HELP_SYSCACHE/catalog.idx"`
-else	CAT_AFTER=
-fi
+CAT_AFTER=`snapshot "$HELP_SYSCACHE/catalog.idx"`
 
-if [ "$CAT_BEFORE" = "$CAT_AFTER" ]
+if [ -z "$CAT_AFTER" ]
+then
+	echo "%HELP-E-PACKAGE, cannot take a snapshot of the shared catalogue $HELP_SYSCACHE/catalog.idx after packaging"
+	FAILED=1
+elif [ "$CAT_BEFORE" = "$CAT_AFTER" ]
 then	echo "%HELP-S-PACKAGE, the shared catalogue was left alone"
 else
 	echo "%HELP-E-PACKAGE, the packaging rewrote the shared catalogue $HELP_SYSCACHE/catalog.idx"
