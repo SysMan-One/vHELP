@@ -1,6 +1,6 @@
 #define	__MODULE__	"HELP"
-#define	__IDENT__	"X01-13"
-#define	__REV__		"01.13.0"
+#define	__IDENT__	"X.01-14"
+#define	__REV__		"01.14.0"
 
 /*
 **++
@@ -69,6 +69,13 @@
 **  CREATION DATE:  31-JUL-2026
 **
 **  MODIFICATION HISTORY:
+**
+**	X.01-14		29-NOV-2026	RRL
+**		The value of /WIDTH is scanned by $SCAN_FAO (HELP$CVTWIDTH,
+**		HELPUTL.C), the base-0 language of strtoul() kept (decimal, octal
+**		"010", hexadecimal "0x28"): "+40", " 40", "40x", "0x", "08" and a
+**		number of 2**32 or more (4294967297 was 1) are refused as an
+**		invalid qualifier value.  StarLet 1.9.1 is required.
 **
 **	X01-13		23-OCT-2026	RRL
 **		/LIBRARY and HELP_LIBRARY tell a search path from a single
@@ -1344,9 +1351,8 @@ int		l_syscache = 0;
 		&& (1 & __cli$get_value(l_clictx, &s_quals[1], &l_val)) )
 		{
 		__util$asc2str(&l_val, l_num);
-		l_width = (unsigned) strtoul(l_num, NULL, 0);
 
-		if ( !l_width )
+		if ( !(1 & help$cvtwidth($ASCLEN(&l_val), $ASCPTR(&l_val), &l_width, NULL)) )
 			{
 			help$putmsg(HELP$_IVQUAL, 2, (fao_prm_t) l_num, (fao_prm_t) "WIDTH");
 			__cli$cleanup(l_clictx);

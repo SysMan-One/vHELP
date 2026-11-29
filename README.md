@@ -241,9 +241,9 @@ required: from that revision the CLI service intercepts only the
 dashed and slashed spellings of a syntax request, so a utility named
 `help` can be parsed at all.  UTILITY$ROUTINES V.01-17 is required
 as well, for `__util$setlogfd()`; both travel in the one package, and
-that package must be **1.1.0 or later** -- the first delivery whose
-number moves with the modules inside it, and therefore the first that
-can be asked for.
+that package must be **1.9.1 or later** (it brings $SCAN_FAO, which scans the value of /WIDTH;
+1.1.0 was the first delivery whose number moves with the modules inside
+it, and therefore the first that can be asked for).
 
 Settings, all of them cache variables of the build:
 
@@ -313,7 +313,7 @@ x64 with MinGW-w64, cross from Linux - first of all so that yaVNA's
         -DCMAKE_INSTALL_PREFIX=/opt/yavna-win64
     cmake --build build-win64 && cmake --install build-win64
 
-StarLet 1.6.10 or later built for Windows must be in that prefix.
+StarLet 1.9.1 or later built for Windows must be in that prefix.
 A `.hlb` is the same file on both systems: one translated on Linux
 reads on Windows and back.  What differs there:
 

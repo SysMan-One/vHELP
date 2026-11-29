@@ -82,3 +82,10 @@ if ( CMAKE_SOURCE_DIR STREQUAL PROJECT_SOURCE_DIR )
 			HELP_SYSCACHE=${HELP_SYSCACHE}
 			sh ${CMAKE_CURRENT_SOURCE_DIR}/package.sh)
 endif()
+
+#
+#	29-NOV-2026 RRL: the differential test of help$cvtwidth() ($SCAN_FAO) against the strtoul() it replaced.
+#
+add_executable(cvtwidth cvtwidth.c)
+target_link_libraries(cvtwidth PRIVATE helpcom StarLet::starlet)
+add_test(NAME cvtwidth COMMAND cvtwidth)

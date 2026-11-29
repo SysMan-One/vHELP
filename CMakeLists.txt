@@ -15,6 +15,9 @@
 #
 #	MODIFICATION HISTORY:
 #
+#		29-NOV-2026	RRL	StarLet 1.9.1 or later is required ($SCAN_FAO: the value of /WIDTH,
+#					help$cvtwidth() of src/helputl.c, test/cvtwidth.c).
+#
 #		26-NOV-2026	RRL	X.01-38ECO03 : macOS.  The image locates its library
 #					directory there too (hlbcat.c X.01-01ECO01).  The shared
 #					catalogue is best effort indeed: a directory that cannot be
@@ -293,7 +296,7 @@ configure_file(
 #	and point this build at it with -DCMAKE_PREFIX_PATH=<prefix> when
 #	the prefix is not one CMake searches by default.
 #
-find_package(StarLet 1.1 QUIET)
+find_package(StarLet 1.9.1 QUIET)
 
 if ( NOT StarLet_FOUND )
 	message(FATAL_ERROR
@@ -302,7 +305,7 @@ if ( NOT StarLet_FOUND )
 		"    cmake -S <utility_routines> -B b -DCMAKE_BUILD_TYPE=Release\n"
 		"    cmake --build b && cmake --install b --prefix <prefix>\n"
 		"    cmake -S . -B build -DCMAKE_PREFIX_PATH=<prefix>\n"
-		"StarLet 1.1.0 or later is required.")
+		"StarLet 1.9.1 or later is required.")
 endif()
 
 message(STATUS "Using StarLet ${StarLet_VERSION}")

@@ -473,6 +473,7 @@ typedef	struct	help_msg_t
 **  HELPUTL.C - output, paging and message signalling
 */
 int	help$out_init	(HELP$OUT *a_out, int a_chan, int a_inchan, int a_page, unsigned a_width);
+int	help$cvtwidth	(size_t a_len, const char *a_str, uint32_t *a_val, size_t *a_pos);
 int	help$put	(HELP$OUT *a_out, const char *a_fao, int a_prmcnt, ...);
 int	help$put_raw	(HELP$OUT *a_out, unsigned a_len, const char *a_str);
 int	help$put_text	(HELP$OUT *a_out, unsigned a_indent, unsigned a_len, const char *a_txt);

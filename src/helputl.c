@@ -1,6 +1,6 @@
 #define	__MODULE__	"HELPUTL"
-#define	__IDENT__	"X01-04"
-#define	__REV__		"01.04.0"
+#define	__IDENT__	"X.01-05"
+#define	__REV__		"01.05.0"
 
 /*
 **++
@@ -41,6 +41,10 @@
 **  CREATION DATE:  31-JUL-2026
 **
 **  MODIFICATION HISTORY:
+**
+**	X.01-05		29-NOV-2026	RRL
+**		HELP$CVTWIDTH: the value of /WIDTH is scanned by $SCAN_FAO of
+**		StarLet 1.9.1 (was strtoul(, , 0) in HELP.C), the base-0 language kept.
 **
 **	X01-04		23-OCT-2026	RRL
 **		Windows x64 (MinGW-w64): help$getwinsz() asks the console
@@ -1355,4 +1359,55 @@ int		l_fd;
 	$TRACE("%s: %u bytes", a_fspec, *a_buflen);
 
 	return	STS$K_SUCCESS;
+}
+
+
+/*
+**++
+**  FUNCTIONAL DESCRIPTION:
+**
+**	Scan the value of /WIDTH=n as a C number of base 0, 1 to 4294967295:
+**	decimal, octal with a leading 0 ("010" is 8) or hexadecimal with 0x
+**	(the language of strtoul(, , 0), kept).  No sign, no blank, nothing
+**	behind the last digit, no "0x" without a digit, no 8 or 9 in an octal
+**	number; what strtoul() let through ("abc" as 0, a number of 2**32 + 1
+**	as 1) is refused.  The page width itself is clamped by
+**	HELP$OUT_INIT to the range the terminal can show.
+**
+**  FORMAL PARAMETERS:
+**
+**	a_len		Length of the value, bytes
+**	a_str		The value; no NUL is needed
+**	a_val		Receives the number; written only on success
+**	a_pos		Receives the offset where the scan stopped; may be NULL
+**
+**  RETURN VALUE:
+**	A condition value of $SCAN_FAO, low bit set on success (FAO$K_BADFLD,
+**	FAO$K_RANGE, FAO$K_TRAIL, FAO$K_EOS - the value is not a number).
+**--
+*/
+int	help$cvtwidth	(
+		size_t		a_len,
+		const char *	a_str,
+		uint32_t *	a_val,
+		size_t *	a_pos
+			)
+{
+uint64_t	l_val;
+size_t		l_pos;
+int		l_sts;
+
+	if ( (a_len > 1) && (a_str [0] == '0') && ((a_str [1] == 'x') || (a_str [1] == 'X')) )
+		l_sts = $SCAN_FAO("0x!XQ{1,4294967295}", a_str, a_len, &l_pos, $U64(&l_val));
+	else if ( (a_len > 1) && (a_str [0] == '0') )
+		l_sts = $SCAN_FAO("0!OQ{1,4294967295}", a_str, a_len, &l_pos, $U64(&l_val));
+	else	l_sts = $SCAN_FAO("!UQ{1,4294967295}", a_str, a_len, &l_pos, $U64(&l_val));
+
+	if ( a_pos )
+		*a_pos	= l_pos;
+
+	if ( 1 & l_sts )
+		*a_val	= (uint32_t) l_val;
+
+	return	l_sts;
 }
