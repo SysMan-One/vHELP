@@ -21,6 +21,12 @@
 #
 #	MODIFICATION HISTORY:
 #
+#		 4-DEC-2026	RRL	X.01-38ECO05 : 50 - the directory of the shared catalogue
+#					is made 0755 whatever the umask: under 002 (a user who has a
+#					group of their own) it came out 0775, was refused by /SYSCACHE
+#					as writable by others, and catalog.idx was never made
+#					(TheWorks 49-90).
+#
 #		26-NOV-2026	RRL	X.01-38ECO03 : macOS (BSD userland).  21 and 49 - there
 #					is no timeout(1) there, a run is bounded by tmo, which falls
 #					back on the alarm of perl.  24 - the pseudo terminal is had
@@ -1047,6 +1053,9 @@ fi
 #
 SYSC="$WRK/sysc"
 mkdir -p "$SYSC" "$WRK/sysroot"
+
+#	/SYSCACHE refuses a directory its group may write - do not leave the mode to the umask
+chmod 755 "$SYSC"
 
 cp "$WRK/lib.hlb" "$WRK/sysroot/one.hlb"
 

@@ -15,6 +15,10 @@
 #
 #	MODIFICATION HISTORY:
 #
+#		 4-DEC-2026	RRL	X.01-38ECO05 : smoke 50 no longer depends on the umask: the
+#					directory of the shared catalogue it makes is 0755, under
+#					umask 002 it was refused by /SYSCACHE (TheWorks 49-90).
+#
 #		 4-DEC-2026	RRL	X.01-38ECO04 : The exported HELP::help carries <prefix>/include
 #					as well as <prefix>/include/help: #include <help/helpdef.h>
 #					resolves with no -I of a consumer, the bare "helpdef.h" of
@@ -161,7 +165,7 @@ endif()
 #
 #	Product identification and configuration
 #
-set(HELP_IDENT   "X.01-38ECO04"  CACHE STRING  "Identification of the product")
+set(HELP_IDENT   "X.01-38ECO05"  CACHE STRING  "Identification of the product")
 
 #
 #	The one key of level 1 the help library carries.  The catalogue of a
