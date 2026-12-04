@@ -15,6 +15,11 @@
 #
 #	MODIFICATION HISTORY:
 #
+#		 4-DEC-2026	RRL	X.01-38ECO04 : The exported HELP::help carries <prefix>/include
+#					as well as <prefix>/include/help: #include <help/helpdef.h>
+#					resolves with no -I of a consumer, the bare "helpdef.h" of
+#					the older consumers still does (TheWorks 49-83).
+#
 #		29-NOV-2026	RRL	StarLet 1.9.1 or later is required ($SCAN_FAO: the value of /WIDTH,
 #					help$cvtwidth() of src/helputl.c, test/cvtwidth.c).
 #
@@ -156,7 +161,7 @@ endif()
 #
 #	Product identification and configuration
 #
-set(HELP_IDENT   "X.01-38ECO03"  CACHE STRING  "Identification of the product")
+set(HELP_IDENT   "X.01-38ECO04"  CACHE STRING  "Identification of the product")
 
 #
 #	The one key of level 1 the help library carries.  The catalogue of a
@@ -484,7 +489,8 @@ install(TARGETS helptran
 install(TARGETS helpcom
 	EXPORT		HELPTargets
 	ARCHIVE		DESTINATION ${CMAKE_INSTALL_LIBDIR}
-	INCLUDES	DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/help)
+#	Both: <help/helpdef.h> wants <prefix>/include, "helpdef.h" <prefix>/include/help
+	INCLUDES	DESTINATION ${CMAKE_INSTALL_INCLUDEDIR} ${CMAKE_INSTALL_INCLUDEDIR}/help)
 
 install(FILES
 	${CMAKE_CURRENT_SOURCE_DIR}/include/helpdef.h

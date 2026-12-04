@@ -127,7 +127,8 @@ add_subdirectory(external/help)
 target_link_libraries(myprog PRIVATE HELP::help)
 ```
 
-One header declares the whole of it:
+One header declares the whole of it (HELP::help carries both `<prefix>/include`
+and `<prefix>/include/help`, so `<help/helpdef.h>` and the bare `"helpdef.h"` both resolve):
 
 ```c
 #include "helpdef.h"
